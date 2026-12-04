@@ -48,29 +48,3 @@ durante esa sesión; las fotos sí quedan guardadas.
 | `js/informe.js` | Informes del período |
 | `js/bienvenida.js` | Bienvenida de una cuenta nueva (desde cero) |
 | `js/app.js` | Rutas, estructura y eventos |
-
-## Publicar en GitHub Pages
-
-1. Crea un repositorio (por ejemplo `hilo`).
-2. **Add file → Upload files**: arrastra todo el contenido de esta carpeta.
-3. **Settings → Pages**: *Deploy from a branch*, rama `main`, carpeta `/ (root)`.
-4. Queda en `https://TU-USUARIO.github.io/hilo/`.
-
-Links directos: `#panorama` (docente), `#familia` (elegir familia),
-`#familia/diego` (familia de Diego).
-
-## Probar en tu computador
-
-Abre `index.html` con doble clic. Para empezar de cero, usa **Reiniciar
-datos** en el inicio.
-
-
-## Sistema de diseño
-
-Toda la plataforma sale de `css/tokens.css`: 5 colores de marca, colores de estado, 9 tamaños de letra, 6 radios, espaciado en múltiplos de 4, 3 sombras y medidas de botones. En `app.css` no queda ningún tamaño de letra ni radio escrito "a mano": todos apuntan a esa escala. La capa **SISTEMA DE DISEÑO** (al final de `app.css`) define una sola versión de cada componente (tarjetas, pestañas, etiquetas de estado, listas, tablas, campos, botones, paneles).
-
-La guía viva está en la plataforma misma: menú lateral → *Sistema de diseño* (o *Más* en el celular). Muestra los tokens y componentes reales, así que se actualiza sola cuando cambia algo.
-
-## Recorrido guiado
-
-La primera vez que se entra al Panorama (y a la vista de una familia) el fantasma de Hilo ofrece un recorrido corto que ilumina las partes reales de la pantalla: pedir → la familia responde → revisar y valorar → responder. Se puede volver a ver desde *¿Cómo funciona?* en el Panorama, *Recorrido guiado* en el menú lateral, *Más* en el celular o el botón del fantasma en la vista de la familia. Los pasos están en `js/recorrido.js` (un texto por paso, fácil de editar).
