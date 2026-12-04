@@ -183,7 +183,7 @@
         <div class="who">
           <button class="who__card who__card--doc login-go" data-action="login-docente">
             <span class="who__av">${nueva ? I("plus") : esc(ini)}</span>
-            <span class="who__txt"><span class="who__k">Docente</span><b>${nueva ? "Cuenta nueva" : esc(st.docente.completo)}</b><span>${nueva ? "Hilo te guía para crear tu curso" : `${esc(st.curso.nombre)} · ${esc(st.programa.nombre)}`}</span></span>
+            <span class="who__txt"><span class="who__k">${nueva ? "Docente" : "Docente · Datos de ejemplo"}</span><b>${nueva ? "Cuenta nueva" : esc(st.docente.completo)}</b><span>${nueva ? "Hilo te guía para crear tu curso" : `${esc(st.curso.nombre)} · ${esc(st.programa.nombre)}`}</span></span>
             <span class="who__go">${I("chevR")}</span>
           </button>
           <button class="who__card who__card--fam" data-action="login-familia">
