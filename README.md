@@ -36,6 +36,7 @@ durante esa sesión; las fotos sí quedan guardadas.
 | Archivo | Qué contiene |
 | --- | --- |
 | `css/tokens.css` | Colores de la marca, tipografía (Fredoka + Nunito), radios y sombras |
+| `js/carga.js` | Pantallas de carga animadas (al abrir, al entrar y al enviar) |
 | `js/recorrido.js` | Recorrido guiado con el fantasma (docente y familia) |
 | `js/sistema.js` | Guía viva del sistema de diseño (ruta `#sistema`) |
 | `js/marca.js` | Piezas de la identidad: logotipo, fantasma, estrella, flor, hilo, tramas y triángulos (sacadas del archivo de marca) |
