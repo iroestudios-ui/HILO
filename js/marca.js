@@ -80,6 +80,8 @@
     l.href = "data:image/svg+xml," + encodeURIComponent(svg);
   };
   M.favicon();
+  /* Patrón de logotipos inclinados (como el bloque amarillo de la lámina), en blanco: se tiñe con opacidad */
+  document.documentElement.style.setProperty("--logo-pattern", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="190" viewBox="0 0 300 190"><g fill="#fff" transform="translate(20 150) rotate(-22) scale(0.36) translate(-918 -470)"><path d="${P.h}"/><path d="${P.i}"/><path d="${P.dot}"/><path d="${P.l}"/><path d="${P.o}"/></g></svg>`)}")`);
   /* Silueta del fantasma como máscara CSS (decoraciones de fondo) */
   document.documentElement.style.setProperty("--ghost-mask", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="2258 378 401 482"><path d="${P.ghost}"/></svg>`)}")`);
 })();

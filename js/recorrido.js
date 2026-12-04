@@ -68,7 +68,7 @@
       <div class="tour__bubble">
         <div class="tour__char" aria-hidden="true">${ghost}${deco}</div>
         <div class="tour__card">
-          <div class="tour__n">${i + 1} de ${n}</div>
+          <div class="tour__top"><span class="tour__n">${i + 1} de ${n}</span><span class="tour__prog" aria-hidden="true"><i style="width:${((i + 1) / n) * 100}%"></i></span></div>
           <h3 id="tour-t">${esc(p.t)}</h3>
           <p id="tour-d">${esc(p.d)}</p>
           <div class="tour__foot">
@@ -83,28 +83,40 @@
   };
 
   /* coloca el foco de luz y la burbuja junto al objetivo */
-  const ubicar = () => {
+  const ubicar = (animar = false) => {
     if (!host || !T.active) return;
     const spot = host.querySelector(".tour__spot"), bub = host.querySelector(".tour__bubble");
     if (!spot || !bub) return;
     const p = pasos[i];
-    if (p.centro || !objetivo || !document.contains(objetivo)) { bub.removeAttribute("style"); return; }
+    if (p.centro || !objetivo || !document.contains(objetivo)) { bub.removeAttribute("style"); T._prev = T._prevB = null; return; }
     const r = objetivo.getBoundingClientRect(), pad = 8, W = innerWidth, Hh = innerHeight;
     const top = Math.max(6, r.top - pad), left = Math.max(6, r.left - pad);
     const w = Math.min(W - 12, r.right + pad) - left;
     let h = Math.min(Hh - 6, r.bottom + pad) - top;
     if (h > Hh * 0.6) h = Math.round(Hh * 0.42); // objetivos muy altos: se ilumina solo su parte de arriba
-    Object.assign(spot.style, { top: top + "px", left: left + "px", width: w + "px", height: h + "px" });
-    const br = parseFloat(getComputedStyle(objetivo).borderTopLeftRadius) || 16;
-    spot.style.borderRadius = Math.min(br + pad, 40) + "px";
+    const br = Math.min((parseFloat(getComputedStyle(objetivo).borderTopLeftRadius) || 16) + pad, 40);
+    /* FLIP: se fija el tamaño final y se anima solo transform desde la caja anterior */
+    const prev = T._prev, sig = { top, left, w, h };
+    spot.classList.remove("is-moving");
+    Object.assign(spot.style, { width: w + "px", height: h + "px", borderRadius: br + "px" });
+    if (prev && animar) {
+      spot.style.transform = `translate3d(${prev.left}px, ${prev.top}px, 0) scale(${prev.w / w}, ${prev.h / h})`;
+      void spot.offsetWidth;
+      spot.classList.add("is-moving");
+    }
+    spot.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    T._prev = sig;
     const bh = bub.offsetHeight, bw = bub.offsetWidth, gap = 14;
     const abajo = Hh - (top + h), arriba = top;
     let y = abajo >= bh + gap || abajo >= arriba ? top + h + gap : top - bh - gap;
     y = Math.max(10, Math.min(y, Hh - bh - 10));
-    if (movil()) { Object.assign(bub.style, { top: y + "px", left: "12px", right: "12px" }); return; }
-    let x = left + w / 2 - bw / 2;
-    x = Math.max(16, Math.min(x, W - bw - 16));
-    Object.assign(bub.style, { top: y + "px", left: x + "px", right: "auto" });
+    const x = movil() ? 12 : Math.max(16, Math.min(left + w / 2 - bw / 2, W - bw - 16));
+    Object.assign(bub.style, { top: "0px", left: "0px", right: movil() ? "auto" : "auto", width: movil() ? `calc(100vw - 24px)` : "" });
+    const pb = T._prevB;
+    bub.classList.remove("is-moving");
+    if (pb && animar) { bub.style.transform = `translate3d(${pb.x}px, ${pb.y}px, 0)`; void bub.offsetWidth; bub.classList.add("is-moving"); }
+    bub.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    T._prevB = { x, y };
   };
 
   const mostrar = async (k, dir = 1) => {
@@ -127,15 +139,14 @@
     if (objetivo) { objetivo.scrollIntoView({ block: "center", inline: "nearest", behavior: "auto" }); await espera(60); }
     if (mio !== token) return;
     pieza().innerHTML = html(p);
-    ubicar();
-    requestAnimationFrame(ubicar);
+    ubicar(true);
     const nx = host.querySelector(".tour__next"); if (nx) nx.focus({ preventScroll: true });
     if (p.cara === "fiesta") U.celebrate(host.querySelector(".tour__gh"));
   };
 
   T.start = (cual = "docente") => {
     if (T.active) T.fin(true);
-    id = cual; pasos = RECORRIDOS[cual](); T.active = true;
+    id = cual; pasos = RECORRIDOS[cual](); T.active = true; T._prev = T._prevB = null;
     document.documentElement.classList.add("tour-on");
     mostrar(0);
   };
@@ -163,8 +174,8 @@
     else if (ev.key === "ArrowRight") mostrar(Math.min(i + 1, pasos.length - 1), 1);
     else if (ev.key === "ArrowLeft" && i > 0) mostrar(i - 1, -1);
   }, true);
-  addEventListener("resize", ubicar);
-  document.addEventListener("scroll", () => requestAnimationFrame(ubicar), true);
+  addEventListener("resize", () => ubicar(false));
+  document.addEventListener("scroll", () => requestAnimationFrame(() => ubicar(false)), true);
 
   X["recorrido"] = (el) => { U.close(true); T.start((el && el.dataset.cual) || "docente"); };
 })();

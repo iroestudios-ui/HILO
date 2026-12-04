@@ -409,8 +409,10 @@
     const sol = A.crearSolicitud({ actividadId: d.actividadId, periodoId: d.periodoId, estudianteIds: d.estudianteIds, mensaje: d.mensaje });
     H.draft = null;
     U.close(true);
+    H.cargando(`Enviando a ${sol.estudianteIds.length} ${sol.estudianteIds.length === 1 ? "familia" : "familias"}`, 1000).then(() => {
     H.go(`#solicitud/${sol.id}`);
     U.celebrate(); U.toast(`Solicitud enviada a ${sol.estudianteIds.length} ${sol.estudianteIds.length === 1 ? "familia" : "familias"}`);
+    });
   };
 
   /* =================================================================

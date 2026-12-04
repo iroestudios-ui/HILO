@@ -42,10 +42,11 @@
         ${brand}
         <div class="course"><b>${esc(st.curso.nombre)}</b><span class="xs">${esc(st.programa.nombre)}</span></div>
         <nav class="nav" aria-label="Secciones">${NAV.map((n) => `<a href="#${n}" ${n === active ? 'aria-current="page"' : ""}>${I(DOCENTE[n][1])}${DOCENTE[n][0]}${n === "pendientes" && nPend ? `<span class="n">${nPend}</span>` : ""}</a>`).join("")}</nav>
-        <div class="side__art" aria-hidden="true">${H.M.dots("side__dots", 6, 4, "br")}${H.M.ghostFlat("side__ghost")}</div>
+        <nav class="nav nav--sec" aria-label="Ayuda">
+          <button data-action="recorrido">${I("help")}Recorrido guiado</button>
+          <a href="#sistema" ${r0 === "sistema" ? 'aria-current="page"' : ""}>${I("star")}Sistema de diseño</a>
+        </nav>
         <div class="side__foot">
-          <button class="side__ds" data-action="recorrido">${I("play", "i-s")} Recorrido guiado</button>
-          <a class="side__ds" href="#sistema" ${r0 === "sistema" ? 'aria-current="page"' : ""}>${I("sparkle", "i-s")} Sistema de diseño</a>
           <a class="demo-pill" href="#familia">${I("phone")}<span><b>SIMULACIÓN</b>Ver como una familia</span></a>
           <div class="side__me"><span class="av av--s av--me">${ini}</span><span class="spacer"><span class="small strong" style="display:block">${esc(st.docente.completo)}</span><span class="xs">Docente</span></span></div>
         </div>
@@ -176,23 +177,24 @@
 
   V.inicio = () => {
     const st = H.state();
-    const tab = vs.loginTab || "docente";
-    const panel = tab === "docente" ? `
-        <form class="stack login-form" data-submit="login" style="gap:14px">
-          <label class="field"><span>Correo</span><input class="input" type="email" name="correo" value="${st.modo === "vacio" ? "docente@demo.hilo" : "maria.gonzalez@demo.hilo"}" readonly></label>
-          <label class="field"><span>Contraseña</span><input class="input" type="password" value="demostracion" readonly aria-describedby="demo-note"></label>
-          <div class="notice notice--neutral small" id="demo-note">${I("lock", "i-s")}<div>${st.modo === "vacio" ? (st.onboarded ? `Tu cuenta: <b>${esc(st.docente.completo)}</b>, ${esc(st.curso.nombre)}.` : "Cuenta nueva: al entrar, Hilo te guía para crear tu curso.") : `Cuenta de demostración de <b>${esc(st.docente.completo)}</b>, ${esc(st.curso.nombre)}, con datos de ejemplo.`} No necesitas escribir nada.</div></div>
-          <button class="btn btn--l btn--block login-go" type="submit"><span class="login-go__t">Entrar</span><span class="spin" aria-hidden="true"></span></button>
-          <div class="login-alt">${st.modo === "vacio" ? `<button type="button" class="link" data-action="usar-ejemplo">Usar los datos de ejemplo</button>` : `<span class="small muted">¿Primera vez?</span><button type="button" class="link" data-action="desde-cero">Crear mi curso desde cero</button>`}</div>
-        </form>`
-      : `
-        <div class="stack" style="gap:14px">
-          <p class="muted">Las familias <b>no tienen cuenta ni contraseña</b>. Entran desde el enlace que la docente les manda por WhatsApp y ven solo lo de su hijo o hija.</p>
-          <div class="wa small">Hola, familia de Diego. En octubre trabajamos «Hace su cama». ¿Puede enviarnos un video corto?\n\n🔗 hilo.app/r/diego-cama</div>
-          <a class="btn btn--l btn--block" href="#familia">${I("link", "i-s")} Abrir un enlace de ejemplo</a>
-        </div>`;
+    const nueva = st.modo === "vacio" && !st.onboarded;
+    const ini = (st.docente.completo || "").split(" ").slice(0, 2).map((p) => p[0] || "").join("").toUpperCase();
+    const panel = `
+        <div class="who">
+          <button class="who__card who__card--doc login-go" data-action="login-docente">
+            <span class="who__av">${nueva ? I("plus") : esc(ini)}</span>
+            <span class="who__txt"><span class="who__k">Docente</span><b>${nueva ? "Cuenta nueva" : esc(st.docente.completo)}</b><span>${nueva ? "Hilo te guía para crear tu curso" : `${esc(st.curso.nombre)} · ${esc(st.programa.nombre)}`}</span></span>
+            <span class="who__go">${I("chevR")}</span>
+          </button>
+          <button class="who__card who__card--fam" data-action="login-familia">
+            <span class="who__av who__av--gh">${H.M.ghost()}</span>
+            <span class="who__txt"><span class="who__k">Familia</span><b>Abrir mi enlace</b><span>El que llegó por WhatsApp. Sin cuenta ni contraseña</span></span>
+            <span class="who__go">${I("chevR")}</span>
+          </button>
+        </div>
+        <div class="login-alt">${st.modo === "vacio" ? `<button type="button" class="link" data-action="usar-ejemplo">Usar los datos de ejemplo</button>` : `<span class="small muted">¿Primera vez?</span><button type="button" class="link" data-action="desde-cero">Crear mi curso desde cero</button>`}</div>`;
     return `<div class="login">
-      <section class="login__art" aria-hidden="false">
+      <section class="login__art" aria-hidden="false"><div class="login__pat" aria-hidden="true"></div>
         <div class="login__art-in">
           <a class="brand login__brand" href="#inicio" aria-label="Hilo">${H.M.logo()}</a>
           ${escena()}
@@ -201,13 +203,9 @@
       </section>
       <section class="login__panel">
         <div class="login__box">
-          <h1 class="login__h">Entra a Hilo</h1>
-          <p class="muted login__sub">Seguimiento del hogar entre la docente y las familias.</p>
-          <div class="seg login__seg" role="tablist" aria-label="Tipo de acceso">
-            <button role="tab" aria-pressed="${tab === "docente"}" aria-selected="${tab === "docente"}" data-action="login-tab" data-tab="docente">${I("monitor", "i-s")} Docente</button>
-            <button role="tab" aria-pressed="${tab === "familia"}" aria-selected="${tab === "familia"}" data-action="login-tab" data-tab="familia">${I("phone", "i-s")} Familia</button>
-          </div>
-          <div class="login__tabpanel" role="tabpanel">${panel}</div>
+          <h1 class="login__h">${new Date().getHours() < 12 ? "Buenos días" : new Date().getHours() < 20 ? "Buenas tardes" : "Buenas noches"}</h1>
+          <p class="muted login__sub">¿Cómo quieres entrar?</p>
+          ${panel}
           <div class="login__foot small faint">Datos de prueba · se guardan en este navegador · <button class="link" data-action="reset">Reiniciar datos</button></div>
         </div>
       </section>
@@ -241,13 +239,13 @@
     const cur = document.querySelector(".login__panel");
     if (cur) cur.replaceWith(tmp.querySelector(".login__panel")); else H.render();
   };
-  H.submits.login = (form) => {
-    const btn = form.querySelector(".login-go");
-    btn.classList.add("is-loading"); btn.disabled = true;
-    document.querySelector(".login").classList.add("is-leaving");
-    const stt = H.state();
-    setTimeout(() => H.go(stt.modo === "vacio" && !stt.onboarded ? "#bienvenida" : "#panorama"), 650);
+  const entrar = (destino, texto) => {
+    const l = document.querySelector(".login"); if (l) l.classList.add("is-leaving");
+    H.splash(texto, 1650, H.fuentesListas && H.fuentesListas()); setTimeout(() => H.go(destino), 240);
   };
+  X["login-docente"] = () => { const stt = H.state(); const nueva = stt.modo === "vacio" && !stt.onboarded; entrar(nueva ? "#bienvenida" : "#panorama", nueva ? "Preparando tu cuenta" : "Preparando tu panorama"); };
+  X["login-familia"] = () => entrar("#familia", "Abriendo el enlace");
+  H.submits.login = () => X["login-docente"]();
 
   /* ------------------------------------------------------------------ render */
   H.render = () => {
@@ -264,12 +262,16 @@
     const y = window.scrollY;
     const key = r.name + "/" + r.params.join("/");
     const nueva = key !== H._lastKey; H._lastKey = key;
-    if (nueva) { $app.classList.add("is-enter"); clearTimeout(H._enterT); H._enterT = setTimeout(() => $app.classList.remove("is-enter"), 1100); }
+    $app.classList.remove("is-enter");
     const SCROLLERS = [".page", ".fam__body", ".ob-card", ".ficha-body", ".login__panel"];
     const prevScroll = nueva ? null : SCROLLERS.map((q) => { const el = $app.querySelector(q); return el ? el.scrollTop : 0; });
     $app.innerHTML = html;
     if (prevScroll) SCROLLERS.forEach((q, i) => { const el = $app.querySelector(q); if (el && prevScroll[i]) el.scrollTop = prevScroll[i]; });
+    /* La marca de "entrada" va en la raíz recién dibujada: el próximo render la reemplaza,
+       así nunca se quita una animación de algo que ya está en pantalla (eso causaba un parpadeo). */
+    if (nueva && $app.firstElementChild) $app.firstElementChild.classList.add("is-enter");
     if (nueva) U.countUp($app);
+    if (H.observarAnim) H.observarAnim($app);
     if (H.tour) { if (r.name === "panorama") H.tour.auto("docente"); else if (r.name === "familia" && r.params[0] && !r.params[1]) H.tour.auto("familia"); }
     if (r.name === "inicio") { H.fitScene(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(H.fitScene); }
     if (H.keepScroll) { window.scrollTo(0, y); H.keepScroll = false; }
@@ -349,5 +351,6 @@
   document.addEventListener("dragleave", (ev) => { const d = ev.target.closest && ev.target.closest("[data-drop]"); if (d) d.classList.remove("drag"); });
   document.addEventListener("drop", (ev) => { const d = ev.target.closest && ev.target.closest("[data-drop]"); if (d) { ev.preventDefault(); const inp = d.querySelector("input[type=file]"); if (ev.dataTransfer.files.length && H.changes["fam-file"]) H.changes["fam-file"]({ files: ev.dataTransfer.files }); } });
 
+  if (H.splashInicial) H.splashInicial();
   H.render();
 })();

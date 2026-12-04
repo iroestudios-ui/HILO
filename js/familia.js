@@ -92,7 +92,7 @@
         archivo = `<label class="upload" data-drop>${I(fam.modo === "video" ? "video" : "image")}<span class="strong">${fam.modo === "video" ? "Elegir video" : "Elegir foto"}</span><span class="small muted">${fam.modo === "video" ? "De menos de un minuto" : "Que se vea el resultado"}</span><input type="file" accept="${acc}" data-change="fam-file" class="sr"></label>
           <div class="row-wrap" style="justify-content:center"><label class="btn btn--sec">${I(fam.modo === "video" ? "video" : "image", "i-s")} ${fam.modo === "video" ? "Grabar ahora" : "Sacar foto"}<input type="file" accept="${acc}" capture="environment" data-change="fam-file" class="sr"></label><button class="btn btn--ghost" data-action="fam-ejemplo">Usar uno de ejemplo</button></div>`;
       } else if (fam.subiendo) {
-        archivo = `<div class="fam-card"><div class="row"><span class="strong small spacer ellipsis">${esc(fam.subiendoNombre || "archivo")}</span><span class="xs muted num" data-pct>${Math.round(fam.subiendo)} %</span></div><div class="progress"><i style="width:${fam.subiendo}%" data-bar></i></div><span class="xs muted">Subiendo…</span></div>`;
+        archivo = `<div class="fam-card up"><div class="up__gh" aria-hidden="true">${H.M.ghost()}<span class="up__box">${I(fam.modo === "video" ? "video" : "image", "i-s")}</span></div><div class="up__main"><div class="row"><span class="strong small spacer ellipsis">${esc(fam.subiendoNombre || "archivo")}</span><span class="small strong num" data-pct>${Math.round(fam.subiendo)} %</span></div><div class="up__bar"><i style="width:${fam.subiendo}%" data-bar></i></div><span class="xs muted">Llevándoselo a ${esc(S().docente.nombre)}…</span></div></div>`;
       } else if (fam.adjunto) {
         archivo = `<div class="fam-card">${U.evid(fam.adjunto, true)}<div class="row"><span class="small spacer ellipsis">${I("check", "i-s")} ${esc(fam.adjunto.nombre)}${fam.adjunto.duracion ? " · " + esc(fam.adjunto.duracion) : ""}</span><button class="link" data-action="fam-quitar">Cambiar</button></div></div>`;
       }
@@ -171,8 +171,11 @@
     const ta = document.querySelector('[data-input="fam-texto"]');
     if (ta) fam.texto = ta.value;
     if (fam.modo === "texto" && !fam.texto.trim()) { ta && ta.focus(); U.toast("Escribe un mensaje antes de enviar"); return; }
-    A.responder(fam.intId, { texto: fam.texto.trim(), adjunto: fam.adjunto });
-    fam.enviado = true; H.render(); window.scrollTo(0, 0); U.celebrate(document.querySelector(".fam-big__ghost"));
+    const intId = fam.intId, datos = { texto: fam.texto.trim(), adjunto: fam.adjunto };
+    H.cargando(`Enviando a ${S().docente.nombre}`, 1000).then(() => {
+      A.responder(intId, datos);
+      fam.enviado = true; H.render(); window.scrollTo(0, 0); U.celebrate(document.querySelector(".fam-big__ghost"));
+    });
   };
   X["fam-reunion"] = () => { A.contarEnReunion(fam.intId); fam.enviado = true; H.render(); window.scrollTo(0, 0); U.celebrate(document.querySelector(".fam-big__ghost")); };
   H.inputs = H.inputs || {};
